@@ -70,7 +70,7 @@ end
 linux_box = lab_box("LAB_LINUX_BOX", "bento/ubuntu-24.04")
 windows_box = lab_box("LAB_WINDOWS_BOX", "local/windows-server-2022")
 windows_user = lab_setting("LAB_WINDOWS_USER", "Administrator")
-windows_password = ENV.fetch("LAB_WINDOWS_PASSWORD", "Administrator")
+windows_password = ENV.fetch("LAB_WINDOWS_PASSWORD", "C@57r0n").strip
 unless windows_user.match?(/\A[[:alnum:]_.-]{1,20}\z/)
   abort "LAB_WINDOWS_USER deve ser o nome simples da conta administrativa local."
 end
@@ -80,9 +80,9 @@ end
 
 ssh_key = lab_public_key
 machines = {
-  "opc-server" => { os: :linux, octet: 10, ram: 2048, setting: "OPC" },
-  "cognite-extractor" => { os: :windows, octet: 20, ram: 4096, setting: "EXTRACTOR" },
-  "monitoring" => { os: :linux, octet: 30, ram: 4096, setting: "MONITORING" }
+  "opc-server" => { os: :linux, octet: 150, ram: 2048, setting: "OPC" },
+  #"cognite-extractor" => { os: :windows, octet: 160, ram: 6144, setting: "EXTRACTOR" },
+  "monitoring" => { os: :linux, octet: 151, ram: 4096, setting: "MONITORING" }
 }
 
 Vagrant.configure("2") do |config|

@@ -1,0 +1,53 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+  external_labels:
+    environment: lab
+    project: cognite-industrial-devops
+
+scrape_configs:
+
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - prometheus:9090
+
+  - job_name: influxdb
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - influxdb:8086
+
+  - job_name: grafana
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - grafana:3000
+
+  - job_name: linux
+    static_configs:
+
+      - targets:
+          - 192.168.56.10:9100
+        labels:
+          hostname: opc-server
+          role: industrial-data-source
+          os: linux
+
+      - targets:
+          - 192.168.56.30:9100
+        labels:
+          hostname: monitoring
+          role: observability
+          os: linux
+
+  - job_name: windows
+    static_configs:
+      - targets:
+          - 192.168.56.20:9182
+        labels:
+          hostname: cognite-extractor
+          role: industrial-data-extractor
+          os: windows

@@ -23,9 +23,9 @@ flowchart LR
 
 | VM e hostname DNS | IPv4 Host-only | vCPU | RAM |
 | --- | --- | ---: | ---: |
-| `opc-server` | `192.168.56.10` | 2 | 2048 MiB |
-| `cognite-extractor` | `192.168.56.20` | 2 | 4096 MiB |
-| `monitoring` | `192.168.56.30` | 2 | 4096 MiB |
+| `opc-server` | `192.168.56.150` | 2 | 2048 MiB |
+| `cognite-extractor` | `192.168.56.160` | 2 | 4096 MiB |
+| `monitoring` | `192.168.56.151` | 2 | 4096 MiB |
 
 O NAT fornece saída para a internet. A Host-only permite tráfego entre o host e os convidados. A bridge é opcional e fica desabilitada por padrão. Consulte [arquitetura e preparação da box Windows](docs/architecture.md) e [rede e RDP](docs/networking.md).
 

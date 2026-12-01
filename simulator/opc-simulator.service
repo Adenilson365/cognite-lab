@@ -1,0 +1,29 @@
+[Unit]
+Description=Industrial OPC UA Simulator
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+
+User=opcua
+Group=opcua
+
+WorkingDirectory=/opt/opc-simulator
+
+Environment=PYTHONUNBUFFERED=1
+Environment=OPC_ENDPOINT=opc.tcp://192.168.56.150:4840/industrial/
+Environment=OPC_UPDATE_INTERVAL=2
+
+ExecStart=/opt/opc-simulator/.venv/bin/python /opt/opc-simulator/simulator.py
+
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -56,22 +56,62 @@ try {
         Write-LabLog 'AVISO: gateway NAT sem resposta ICMP. Verifique a saida pelo NAT.'
     }
 
+    # Set-Service -Name WinRM -StartupType Automatic
+    # Start-Service -Name WinRM
+    # $winrmRule = Get-NetFirewallRule -Name 'CogniteLab-WinRM-NAT' -Enabled True -Direction Inbound -Action Allow
+    # $winrmAddresses = $winrmRule | Get-NetFirewallAddressFilter
+    # $winrmInterface = $winrmRule | Get-NetFirewallInterfaceFilter
+    # $winrmPort = $winrmRule | Get-NetFirewallPortFilter
+    # if (($winrmAddresses.LocalAddress -join ',') -ne '10.0.2.15' -or
+    #     ($winrmInterface.InterfaceAlias -join ',') -ne $natInterface.InterfaceAlias -or
+    #     $winrmPort.Protocol -ne 'TCP' -or ($winrmPort.LocalPort -join ',') -ne '5985') {
+    #     throw 'A regra do WinRM precisa estar restrita ao adaptador NAT da box.'
+    # }
+    # if (Get-NetFirewallRule -Name 'WINRM-HTTP-In-TCP*' -Enabled True -ErrorAction SilentlyContinue) {
+    #     throw 'A box ainda possui regras WinRM padrao habilitadas. Revise a preparacao na documentacao.'
+    # }
+    # $basic = Get-Item -LiteralPath 'WSMan:\localhost\Service\Auth\Basic'
+    # $unencrypted = Get-Item -LiteralPath 'WSMan:\localhost\Service\AllowUnencrypted'
+    # if ($basic.Value -ne 'false' -or $unencrypted.Value -ne 'false') {
+    #     throw 'Desabilite autenticacao Basic e mensagens WinRM sem criptografia na box.'
+    # }
     Set-Service -Name WinRM -StartupType Automatic
     Start-Service -Name WinRM
-    $winrmRule = Get-NetFirewallRule -Name 'CogniteLab-WinRM-NAT' -Enabled True -Direction Inbound -Action Allow
+
+    $winrmRule = Get-NetFirewallRule -Name 'CogniteLab-WinRM-NAT' |
+        Where-Object {
+            $_.Enabled -eq 'True' -and
+            $_.Direction -eq 'Inbound' -and
+            $_.Action -eq 'Allow'
+        }
+
+    if (-not $winrmRule) {
+        throw 'Regra CogniteLab-WinRM-NAT inexistente ou invalida.'
+    }
+
     $winrmAddresses = $winrmRule | Get-NetFirewallAddressFilter
     $winrmInterface = $winrmRule | Get-NetFirewallInterfaceFilter
     $winrmPort = $winrmRule | Get-NetFirewallPortFilter
+
     if (($winrmAddresses.LocalAddress -join ',') -ne '10.0.2.15' -or
         ($winrmInterface.InterfaceAlias -join ',') -ne $natInterface.InterfaceAlias -or
-        $winrmPort.Protocol -ne 'TCP' -or ($winrmPort.LocalPort -join ',') -ne '5985') {
+        $winrmPort.Protocol -ne 'TCP' -or
+        ($winrmPort.LocalPort -join ',') -ne '5985') {
         throw 'A regra do WinRM precisa estar restrita ao adaptador NAT da box.'
     }
-    if (Get-NetFirewallRule -Name 'WINRM-HTTP-In-TCP*' -Enabled True -ErrorAction SilentlyContinue) {
-        throw 'A box ainda possui regras WinRM padrao habilitadas. Revise a preparacao na documentacao.'
+
+    $defaultWinrmRules = Get-NetFirewallRule `
+        -Name 'WINRM-HTTP-In-TCP*' `
+        -ErrorAction SilentlyContinue |
+        Where-Object { $_.Enabled -eq 'True' }
+
+    if ($defaultWinrmRules) {
+        throw 'A box ainda possui regras WinRM padrao habilitadas.'
     }
+
     $basic = Get-Item -LiteralPath 'WSMan:\localhost\Service\Auth\Basic'
     $unencrypted = Get-Item -LiteralPath 'WSMan:\localhost\Service\AllowUnencrypted'
+
     if ($basic.Value -ne 'false' -or $unencrypted.Value -ne 'false') {
         throw 'Desabilite autenticacao Basic e mensagens WinRM sem criptografia na box.'
     }
